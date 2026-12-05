@@ -1,0 +1,119 @@
+/**
+ * 「寻回画卷」题库与知识卡（负责人：C）。
+ *
+ * 规矩：
+ * - 诗句只用有确切出处的原句；出处写朝代、作者、篇名。不要让模型自行撰写诗句或史实。
+ * - 每道题、每条知识点都填 source。标「【占位】」的内容必须在路演前替换并核查。
+ * - 选择题、诗句题的 answer 是 options 的下标；寻景题的 answer 是 landmarks.json 里的景点 id。
+ * - 每关恰好 2 道题；关卡顺序就是闯关顺序，tourId 必须是 tourStops 中存在的景点 id。
+ *
+ * 目前诗句题和寻景题的线索取自 tour.ts 里已核对出处的诗句；选择题和知识卡是占位。
+ */
+export type ChoiceQuestion = { id: string; type: 'choice' | 'poem'; prompt: string; options: string[]; answer: number; hint: string; explain: string; source: string }
+export type FindQuestion = { id: string; type: 'find'; prompt: string; answer: string; hint: string; explain: string; source: string }
+export type Question = ChoiceQuestion | FindQuestion
+
+export type QuestStage = {
+  /** 对应 tourStops 中的 id：镜头、诗句、昼夜和天气都复用导览的配置 */
+  tourId: string
+  /** 「你知道吗」知识卡，2–3 条；题目答案应能在这里或诗句里找到 */
+  facts: { text: string; source: string }[]
+  questions: [Question, Question]
+}
+
+const PLACEHOLDER = '【占位】待核实'
+
+export const questStages: QuestStage[] = [
+  {
+    tourId: 'sudi',
+    facts: [
+      { text: '【占位】苏堤的由来：请补充修筑者、朝代与用途。', source: PLACEHOLDER },
+      { text: '【占位】苏堤上有几座桥？请补充并核实。', source: PLACEHOLDER },
+    ],
+    questions: [
+      {
+        id: 'sudi-poem', type: 'poem', prompt: '「水光潋滟晴方好」的下一句是？',
+        options: ['山色空蒙雨亦奇', '映日荷花别样红', '淡妆浓抹总相宜', '月点波心一颗珠'], answer: 0,
+        hint: '晴天之后，诗人写的是下雨时的山色。', explain: '晴天湖光好，雨天山色也奇。', source: '宋 · 苏轼《饮湖上初晴后雨》',
+      },
+      {
+        id: 'sudi-choice', type: 'choice', prompt: '【占位】苏堤是由哪位诗人主持修筑的？',
+        options: ['苏轼', '白居易', '杨万里', '李白'], answer: 0,
+        hint: '【占位】看看知识卡第一条。', explain: '【占位】请补充解析。', source: PLACEHOLDER,
+      },
+    ],
+  },
+  {
+    tourId: 'quyuan',
+    facts: [
+      { text: '【占位】曲院风荷名称的由来。', source: PLACEHOLDER },
+      { text: '【占位】夏天来这里看什么。', source: PLACEHOLDER },
+    ],
+    questions: [
+      {
+        id: 'quyuan-poem', type: 'poem', prompt: '「接天莲叶无穷碧」的下一句是？',
+        options: ['孤峰犹带夕阳红', '映日荷花别样红', '山色空蒙雨亦奇', '乱峰围绕水平铺'], answer: 1,
+        hint: '上句写莲叶，下句写什么花？', explain: '碧绿的莲叶连到天边，荷花在阳光下格外红艳。', source: '宋 · 杨万里《晓出净慈寺送林子方》',
+      },
+      {
+        id: 'quyuan-find', type: 'find', prompt: '「接天莲叶无穷碧」写的是西湖哪处景致？在沙盘上把它点出来。',
+        answer: 'quyuan', hint: '找一找湖的西北角，荷花最多的地方。', explain: '曲院风荷是西湖赏荷的胜地。', source: '宋 · 杨万里《晓出净慈寺送林子方》',
+      },
+    ],
+  },
+  {
+    tourId: 'leifeng',
+    facts: [
+      { text: '【占位】雷峰塔所在的山与名称由来。', source: PLACEHOLDER },
+      { text: '【占位】雷峰塔倒塌与重建的年份。', source: PLACEHOLDER },
+    ],
+    questions: [
+      {
+        id: 'leifeng-choice', type: 'choice', prompt: '【占位】雷峰塔位于西湖的哪一侧？',
+        options: ['北岸', '南岸', '西岸', '湖心'], answer: 1,
+        hint: '【占位】看看知识卡第一条。', explain: '【占位】请补充解析。', source: PLACEHOLDER,
+      },
+      {
+        id: 'leifeng-find', type: 'find', prompt: '「孤峰犹带夕阳红」——孤峰上有一座塔。在沙盘上点出它。',
+        answer: 'leifeng', hint: '夕阳从西边照来，找湖南岸山上的塔。', explain: '雷峰夕照是西湖十景之一。', source: '元 · 尹廷高《雷峰夕照》',
+      },
+    ],
+  },
+  {
+    tourId: 'santan',
+    facts: [
+      { text: '【占位】三潭印月三座石塔的作用。', source: PLACEHOLDER },
+      { text: '【占位】三潭印月出现在哪种日常物品上。', source: PLACEHOLDER },
+    ],
+    questions: [
+      {
+        id: 'santan-choice', type: 'choice', prompt: '【占位】三潭印月的湖中有几座石塔？',
+        options: ['一座', '两座', '三座', '五座'], answer: 2,
+        hint: '【占位】名字里就有答案。', explain: '【占位】请补充解析。', source: PLACEHOLDER,
+      },
+      {
+        id: 'santan-find', type: 'find', prompt: '「月点波心一颗珠」——在沙盘上点出湖中这处赏月的地方。',
+        answer: 'santan', hint: '它在湖中的小岛上，水里立着石塔。', explain: '三潭印月在西湖中的小瀛洲一带。', source: '唐 · 白居易《春题湖上》',
+      },
+    ],
+  },
+  {
+    tourId: 'duanqiao',
+    facts: [
+      { text: '【占位】断桥与哪个民间传说有关。', source: PLACEHOLDER },
+      { text: '【占位】「断桥残雪」为什么叫断桥。', source: PLACEHOLDER },
+    ],
+    questions: [
+      {
+        id: 'duanqiao-choice', type: 'choice', prompt: '【占位】断桥和哪个民间传说有关？',
+        options: ['白蛇传', '梁山伯与祝英台', '牛郎织女', '孟姜女'], answer: 0,
+        hint: '【占位】看看知识卡第一条。', explain: '【占位】请补充解析。', source: PLACEHOLDER,
+      },
+      {
+        id: 'duanqiao-poem', type: 'poem', prompt: '「断桥荒藓涩」的下一句是？',
+        options: ['空院落花深', '映日荷花别样红', '月点波心一颗珠', '淡妆浓抹总相宜'], answer: 0,
+        hint: '上句写桥上的苔藓，下句写院子里的落花。', explain: '桥上苔藓斑驳，空院落花堆积。', source: '唐 · 张祜《题杭州孤山寺》',
+      },
+    ],
+  },
+]

@@ -11,6 +11,7 @@ import { useSceneData } from '../data/loaders'
 import { terrainY } from './terrainHeight'
 import gsap from 'gsap'
 import { useTour } from '../state/tour'
+import { useQuest } from '../state/quest'
 
 const Cm = style.camera
 const deg = Math.PI / 180
@@ -49,7 +50,7 @@ export function CameraRig() {
 
   useEffect(() => {
     if(initial.current&&!selected){initial.current=false;return}
-    if(useTour.getState().active)return // 导览自己管镜头
+    if(useTour.getState().active||useQuest.getState().active)return // 导览和闯关自己管镜头
     const c = ref.current
     if (!c) return
     const [x,z] = selected ? lngLatToScene(selected.lng, selected.lat) : [Cm.target[0], Cm.target[2]]
@@ -70,7 +71,7 @@ export function CameraRig() {
     t.x = THREE.MathUtils.clamp(t.x, -OCT.hx, OCT.hx)
     t.z = THREE.MathUtils.clamp(t.z, -OCT.hz, OCT.hz)
     t.y = Math.max(t.y, 0)
-    c.autoRotate = autoAllowed && !selected && !useTour.getState().active && !flight.current?.isActive() && performance.now() / 1000 - lastInput.current > Cm.idleResumeSec
+    c.autoRotate = autoAllowed && !selected && !useTour.getState().active && !useQuest.getState().active && !flight.current?.isActive() && performance.now() / 1000 - lastInput.current > Cm.idleResumeSec
   })
 
   return (

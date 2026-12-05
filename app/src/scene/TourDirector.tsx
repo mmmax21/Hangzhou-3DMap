@@ -17,7 +17,7 @@ const Cm = style.camera
 type V3 = [number, number, number]
 
 /** 一站的镜头：起点、终点、注视点 */
-function pose(d: SceneData, s: TourStop): [V3, V3, V3] {
+export function pose(d: SceneData, s: TourStop): [V3, V3, V3] {
   const item = s.id ? landmarks.find((l) => l.id === s.id) : null
   if (!item || !s.from || !s.to) {
     // 全景站：主镜头，停留期间向注视点缓推一点

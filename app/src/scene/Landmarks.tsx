@@ -7,6 +7,7 @@ import { lngLatToScene } from '../geo/geo'
 import { landmarks, useSceneData, type Landmark } from '../data/loaders'
 import { lerpColor, uNight } from '../state/night'
 import { useSelection } from '../state/selection'
+import { useQuest } from '../state/quest'
 import { OCT, terrainY } from './terrainHeight'
 import { injectTerrainShade, requestShadowUpdate } from '../state/shadows'
 import { usePerfTier } from '../state/perf'
@@ -82,7 +83,7 @@ function Marker({ item, position, material }: { item: Landmark; position: [numbe
   return <group position={position}>{item.model&&<mesh rotation-x={-Math.PI/2} position={[L.shadowOffset[0]*shadowR,.5,L.shadowOffset[1]*shadowR]} renderOrder={1}><circleGeometry args={[shadowR,24]}/><meshBasicMaterial map={contactShadow()} color="#000" transparent opacity={contactOpacity} depthWrite={false} polygonOffset polygonOffsetFactor={-4}/></mesh>}<group ref={group}
     onPointerOver={e => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer' }}
     onPointerOut={() => { setHover(false); document.body.style.cursor = '' }}
-    onClick={e => { e.stopPropagation(); if(e.delta<L.clickMaxDrag)select(item) }}>
+    onClick={e => { e.stopPropagation(); if(e.delta<L.clickMaxDrag&&!useQuest.getState().pick(item.id))select(item) }}>
     {file && __MODEL_FILES__.includes(file) ? <ModelBoundary fallback={placeholder}><Suspense fallback={placeholder}><group rotation={[0,bridges.find(b=>b.landmark===item.id)?.rotation??L.rotations[item.id]??0,0]}><Model file={file} size={L.sizes[item.id]} x={position[0]}/></group>{item.id==='santan'&&__MODEL_FILES__.includes('santan-stone.glb')&&L.stoneOffsets.map((offset,i)=><group key={i} position={offset}><Model file="santan-stone.glb" size={L.stoneSize} x={position[0]}/></group>)}</Suspense></ModelBoundary> : placeholder}
     {hover && <Html position={[0, (L.sizes[item.id] ?? sy) + L.labelLift, 0]} center className="landmark-label">{item.name}</Html>}
   </group></group>

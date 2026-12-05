@@ -18,6 +18,7 @@ import { Boats } from './Boats'
 import { SkyLanterns } from './SkyLanterns'
 import { intro } from '../state/intro'
 import { TourDirector } from './TourDirector'
+import { QuestDirector } from './QuestDirector'
 import { AdaptiveQuality } from './AdaptiveQuality'
 import { usePerfTier } from '../state/perf'
 import { useReady } from '../state/ready'
@@ -65,7 +66,7 @@ function Entrance({select}:{select: ReturnType<typeof useSelection.getState>['se
     return ()=>{timeline.kill();intro.ink=0;opacity.value=1;terrain.current?.scale.setScalar(1);buildings.current?.scale.setScalar(1);landmarks.current?.scale.setScalar(1)}
   },[opacity])
   return <><CameraRig /><Shadows /><Base entrance={opacity} /><group onClick={e=>{if(e.delta<style.landmarks.clickMaxDrag)select(null)}}>
-    <group ref={terrain}><Terrain /></group><Water /><Lotus /><Roads /><Paths /><ShoreLights /><Boats /><SkyLanterns /><Weather /><TourDirector />
+    <group ref={terrain}><Terrain /></group><Water /><Lotus /><Roads /><Paths /><ShoreLights /><Boats /><SkyLanterns /><Weather /><TourDirector /><QuestDirector />
     <group ref={buildings}><Buildings /><Trees />{tier<2 && <Mist />}</group><group ref={landmarks}><Landmarks /><Suspense fallback={null}><CausewayBridges /></Suspense></group>
   </group></>
 }
