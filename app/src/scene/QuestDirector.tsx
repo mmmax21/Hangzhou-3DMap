@@ -13,28 +13,21 @@ import { useTour } from '../state/tour'
 import { weather } from '../state/weather'
 import { pose } from './TourDirector'
 
-/**
- * 「寻回画卷」的镜头与光线（负责人：B）。
- * - fly：飞到本关景点（复用导览的镜头、昼夜和天气），到达后调用 arrived()
- * - 寻景题：拉回全景，方便在沙盘上找景点
- * - finale：拉回全景并入夜，天灯随夜色亮起
- * 退出闯关时收起天气，把光线收到最近的白天或夜晚。
- *
- * 待做（B）：答对后景点发光或升起印章；寻景答错时镜头指向线索。
- */
 const T = style.tour
 const Cm = style.camera
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
 export function QuestDirector() {
   const active = useQuest((s) => s.active)
   const phase = useQuest((s) => s.phase)
   const stage = useQuest((s) => s.stage)
+  const qIndex = useQuest((s) => s.qIndex)
+  const lastCorrect = useQuest((s) => s.lastCorrect)
   const finding = useQuest((s) => s.phase === 'quiz' && currentQuestion(s)?.type === 'find')
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
   const d = useSceneData()
 
-  // 进入闯关：停掉导览、关掉景点卡片；退出时收起天气和光线
   useEffect(() => {
     if (!active) return
     useTour.getState().touch()
@@ -49,24 +42,61 @@ export function QuestDirector() {
 
   useEffect(() => {
     if (!active || !controls) return
-    const overview = finding || phase === 'finale'
-    if (phase !== 'fly' && !overview) return
-    const stop = tourStops.find((s) => s.id === questStages[stage]?.tourId)
-    if (!overview && !stop) { useQuest.getState().arrived(); return }
+    const wasEnabled = controls.enabled
+    controls.enabled = false
+    return () => { controls.enabled = wasEnabled }
+  }, [active, controls])
 
-    const [, to, target] = overview ? [null, Cm.position, Cm.target] : pose(d, stop!)
-    const tl = gsap.timeline({ onUpdate: () => controls.update(), onComplete: () => { if (phase === 'fly') useQuest.getState().arrived() } })
-    tl.to(camera.position, { x: to[0], y: to[1], z: to[2], duration: T.fly, ease: 'power2.inOut' }, 0)
-    tl.to(controls.target, { x: target[0], y: target[1], z: target[2], duration: T.fly, ease: 'power2.inOut' }, 0)
-    if (phase === 'finale') {
+  useEffect(() => {
+    if (!active || !controls) return
+    const stop = tourStops.find((s) => s.id === questStages[stage]?.tourId)
+    const question = currentQuestion(useQuest.getState())
+    const isFindFeedback = phase === 'feedback' && question?.type === 'find'
+    const shouldReturn = isFindFeedback && lastCorrect
+    const shouldHint = isFindFeedback && !lastCorrect && stop
+    const overview = (finding || phase === 'finale') && !isFindFeedback
+    if (phase !== 'fly' && phase !== 'learn' && !overview && !isFindFeedback) return
+    if (!overview && !stop) {
+      if (phase === 'fly') useQuest.getState().arrived()
+      return
+    }
+
+    const [from, to, target] = stop ? pose(d, stop) : [Cm.position, Cm.position, Cm.target]
+    const finalTo = [
+      lerp(to[0], target[0], 0.14),
+      lerp(to[1], target[1], 0.14),
+      lerp(to[2], target[2], 0.14),
+    ]
+    const isFly = phase === 'fly'
+    const isLearn = phase === 'learn'
+    const isFinale = phase === 'finale'
+    const duration = overview || isFinale ? T.fly : isFly ? T.fly : shouldReturn || shouldHint ? 1.6 : 12
+    const endPosition = overview || isFinale ? Cm.position : shouldReturn ? to : shouldHint ? [
+      lerp(Cm.position[0], to[0], 0.34),
+      lerp(Cm.position[1], to[1], 0.34),
+      lerp(Cm.position[2], to[2], 0.34),
+    ] : isFly ? from : finalTo
+    const endTarget = overview || isFinale ? Cm.target : shouldHint ? [
+      lerp(Cm.target[0], target[0], 0.38),
+      lerp(Cm.target[1], target[1], 0.38),
+      lerp(Cm.target[2], target[2], 0.38),
+    ] : target
+    const tl = gsap.timeline({
+      onUpdate: () => controls.update(),
+      onComplete: () => { if (isFly) useQuest.getState().arrived() },
+    })
+    tl.to(camera.position, { x: endPosition[0], y: endPosition[1], z: endPosition[2], duration, ease: isLearn ? 'none' : 'power2.inOut' }, 0)
+    tl.to(controls.target, { x: endTarget[0], y: endTarget[1], z: endTarget[2], duration, ease: 'power2.inOut' }, 0)
+
+    if (isFinale) {
       useNight.getState().level(1, T.fly)
       tl.to(weather, { snow: 0, petals: 0, duration: T.fly }, 0)
-    } else if (phase === 'fly' && stop) {
+    } else if (isFly && stop) {
       useNight.getState().level(stop.night, T.fly)
       tl.to(weather, { snow: stop.snow ?? 0, petals: stop.petals ?? 0, duration: T.fly, ease: 'sine.inOut' }, 0)
     }
     return () => { tl.kill() }
-  }, [active, phase, stage, finding, controls, camera, d])
+  }, [active, phase, stage, qIndex, finding, lastCorrect, controls, camera, d])
 
   return null
 }

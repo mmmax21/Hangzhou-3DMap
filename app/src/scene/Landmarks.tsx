@@ -8,6 +8,7 @@ import { landmarks, useSceneData, type Landmark } from '../data/loaders'
 import { lerpColor, uNight } from '../state/night'
 import { useSelection } from '../state/selection'
 import { useQuest } from '../state/quest'
+import { questStages } from '../data/quest'
 import { OCT, terrainY } from './terrainHeight'
 import { injectTerrainShade, requestShadowUpdate } from '../state/shadows'
 import { usePerfTier } from '../state/perf'
@@ -34,7 +35,7 @@ class ModelBoundary extends Component<{children:ReactNode;fallback:ReactNode},{f
   static getDerivedStateFromError(){return {failed:true}}
   render(){return this.state.failed?this.props.fallback:this.props.children}
 }
-function Model({ file, size=L.modelSize, x=0 }: { file: string; size?:number; x?:number }) {
+function Model({ file, size=L.modelSize, x=0, questHighlight=false }: { file: string; size?:number; x?:number; questHighlight?:boolean }) {
   const gltf = useGLTF(`${import.meta.env.BASE_URL}models/${file}`)
   const model = useMemo(() => {
     const clone = gltf.scene.clone(true)
@@ -60,7 +61,10 @@ function Model({ file, size=L.modelSize, x=0 }: { file: string; size?:number; x?
   useEffect(()=>()=>model.traverse(obj=>{if(obj instanceof THREE.Mesh)(Array.isArray(obj.material)?obj.material:[obj.material]).forEach(m=>m.dispose())}),[model])
   useFrame(() => model.traverse(obj => {
     if (obj instanceof THREE.Mesh) for (const mat of (Array.isArray(obj.material) ? obj.material : [obj.material])) {
-      if (mat instanceof THREE.MeshStandardMaterial) { mat.emissive.set(style.colors.light.night); mat.emissiveIntensity = lightsOn(x) * L.nightGlow }
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        mat.emissive.set(style.colors.light.night)
+        mat.emissiveIntensity = Math.max(lightsOn(x) * L.nightGlow, questHighlight ? 1.1 : 0)
+      }
     }
   }))
   return <primitive object={model} />
@@ -69,7 +73,13 @@ function Marker({ item, position, material }: { item: Landmark; position: [numbe
   const [hover, setHover] = useState(false)
   const group=useRef<THREE.Group>(null!)
   const select = useSelection(s => s.select)
-  useFrame((_,dt)=>{group.current.position.y=THREE.MathUtils.damp(group.current.position.y,hover?L.hoverLift:0,L.hoverDamping,dt)})
+  const questHighlight = useQuest((s) => {
+    const stageId = questStages[s.stage]?.tourId
+    return s.active && stageId === item.id && (
+      (s.phase === 'feedback' && s.lastCorrect) || s.phase === 'stamp'
+    )
+  })
+  useFrame((_,dt)=>{group.current.position.y=THREE.MathUtils.damp(group.current.position.y,Math.max(hover?L.hoverLift:0,questHighlight?1.1:0),L.hoverDamping,dt)})
   useEffect(()=>()=>{document.body.style.cursor=''},[])
   const [sx, sy, sz] = L.placeholderSize
   // 阶段 10：苏堤、白堤不再画占位（苏堤原来借用了断桥模型，白堤是水面上的扁圆柱），改为沿堤的不可见拾取体
@@ -84,7 +94,7 @@ function Marker({ item, position, material }: { item: Landmark; position: [numbe
     onPointerOver={e => { e.stopPropagation(); setHover(true); document.body.style.cursor = 'pointer' }}
     onPointerOut={() => { setHover(false); document.body.style.cursor = '' }}
     onClick={e => { e.stopPropagation(); if(e.delta<L.clickMaxDrag&&!useQuest.getState().pick(item.id))select(item) }}>
-    {file && __MODEL_FILES__.includes(file) ? <ModelBoundary fallback={placeholder}><Suspense fallback={placeholder}><group rotation={[0,bridges.find(b=>b.landmark===item.id)?.rotation??L.rotations[item.id]??0,0]}><Model file={file} size={L.sizes[item.id]} x={position[0]}/></group>{item.id==='santan'&&__MODEL_FILES__.includes('santan-stone.glb')&&L.stoneOffsets.map((offset,i)=><group key={i} position={offset}><Model file="santan-stone.glb" size={L.stoneSize} x={position[0]}/></group>)}</Suspense></ModelBoundary> : placeholder}
+    {file && __MODEL_FILES__.includes(file) ? <ModelBoundary fallback={placeholder}><Suspense fallback={placeholder}><group rotation={[0,bridges.find(b=>b.landmark===item.id)?.rotation??L.rotations[item.id]??0,0]}><Model file={file} size={L.sizes[item.id]} x={position[0]} questHighlight={questHighlight}/></group>{item.id==='santan'&&__MODEL_FILES__.includes('santan-stone.glb')&&L.stoneOffsets.map((offset,i)=><group key={i} position={offset}><Model file="santan-stone.glb" size={L.stoneSize} x={position[0]} questHighlight={questHighlight}/></group>)}</Suspense></ModelBoundary> : placeholder}
     {hover && <Html position={[0, (L.sizes[item.id] ?? sy) + L.labelLift, 0]} center className="landmark-label">{item.name}</Html>}
   </group></group>
 }
