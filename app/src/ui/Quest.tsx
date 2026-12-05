@@ -5,6 +5,7 @@ import { currentQuestion, useQuest } from '../state/quest'
 import { Certificate } from './Certificate'
 import { QuestScroll } from './QuestScroll'
 import { QuizCard } from './QuizCard'
+import { Stamp } from './Stamp'
 import './quest.css'
 
 /** 「寻回画卷」入口按钮，放在声音按钮左边（负责人：A） */
@@ -38,7 +39,10 @@ export function QuestPanel() {
   else if ((s.phase === 'quiz' || s.phase === 'feedback') && question) body = <QuizCard key={question.id} question={question} />
   else if (s.phase === 'stamp') body = (
     <div className="quest-stamp">
-      <p className={`stamp-mark is-${s.stamps[s.stage]}`}>{s.stamps[s.stage] === 'gold' ? '金章' : '银章'}</p>
+      <div className="stamp-paper">
+        <Stamp tourId={stage.tourId} animate />
+      </div>
+      <p className="stamp-tier">{s.stamps[s.stage] === 'gold' ? '金章' : '银章'}</p>
       <p>画卷展开了一段：{stop?.title}</p>
       <button className="quest-primary" onClick={s.next}>{s.stage + 1 < questStages.length ? '前往下一站' : '展开完整画卷'}</button>
     </div>
