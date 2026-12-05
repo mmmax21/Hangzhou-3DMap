@@ -10,13 +10,14 @@ import { Stamp } from './Stamp'
 export function Certificate() {
   const { stamps, reset, exit } = useQuest()
   const gold = stamps.filter((s) => s === 'gold').length
-  const title = gold === stamps.length ? '【占位】西湖小诗仙' : gold >= 3 ? '【占位】西湖小行家' : '【占位】西湖小游客'
+  const title = gold === stamps.length ? '西湖小诗仙' : gold >= 3 ? '西湖小行家' : '西湖小游客' // 称号文案由丙提供
   return (
     <div className="quest-certificate">
+      <div className="cert-sheet">
       <h2>西湖游历证书</h2>
       <p className="cert-title">{title}</p>
-      <div className="stamp-paper cert-paper">
-        {questStages.map((st, i) => stamps[i] && <Stamp key={st.tourId} tourId={st.tourId} size={96} />)}
+      <div className="cert-seals">
+        {questStages.map((st, i) => stamps[i] && <Stamp key={st.tourId} tourId={st.tourId} kind={stamps[i]!} size={52} />)}
       </div>
       <ul className="cert-stamps">
         {questStages.map((st, i) => (
@@ -26,6 +27,7 @@ export function Certificate() {
           </li>
         ))}
       </ul>
+      </div>
       <div className="quest-actions">
         <button className="quest-primary" onClick={exit}>回到西湖</button>
         <button onClick={reset}>重新开始</button>

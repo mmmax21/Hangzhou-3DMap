@@ -4,15 +4,15 @@ import { tourStops } from '../data/tour'
 /**
  * 印章（负责人：甲）。一景一章：圆形绕字，圈形和图案各不相同，纯 SVG。
  *
- * 这一版只做金章：印泥统一朱红，银章暂时也画成金章的样子。
- * 金银的记录仍在 state 和证书里，这里不读它。
+ * kind：gold 朱红印泥（一次全对），silver 青灰印泥（答错过再答对）。
  *
  * 文字用 <text>，依赖访客机器上的字体（楷体 → 宋体）；
  * 要在任何机器上都长一样，需要把字转成路径或内嵌子集字体。
  */
 
-/** 印泥色 */
-const INK = '#b5352a'
+/** 印泥色：金章朱红、银章青灰 */
+const INKS = { gold: '#b5352a', silver: '#5f6f7e' } as const
+type Kind = keyof typeof INKS
 /** 徽标上露出的纸色 */
 const PAPER = '#f4eee2'
 
@@ -248,7 +248,7 @@ const DEFS: Record<string, StampDef> = {
 }
 
 /** 一枚完整的章。盖在纸面上（外层 .stamp-paper 由使用处提供）。 */
-export function Stamp({ tourId, size = 190, animate = false }: { tourId: string; size?: number; animate?: boolean }) {
+export function Stamp({ tourId, kind = 'gold', size = 190, animate = false }: { tourId: string; kind?: Kind; size?: number; animate?: boolean }) {
   const rawId = useId()
   const filterId = `stamp-ink-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`
   const def = DEFS[tourId]
@@ -260,7 +260,7 @@ export function Stamp({ tourId, size = 190, animate = false }: { tourId: string;
       viewBox="0 0 200 200"
       width={size}
       height={size}
-      style={{ color: INK, rotate: `${def.rot}deg` }}
+      style={{ color: INKS[kind], rotate: `${def.rot}deg` }}
       role="img"
       aria-label={`${name}印章`}
     >
@@ -285,11 +285,11 @@ export function Stamp({ tourId, size = 190, animate = false }: { tourId: string;
 }
 
 /** 进度条上的小徽标：朱红圆点 + 景名首字。尺寸小到放不下整章，所以只留一个轮廓和一个字。 */
-export function StampBadge({ tourId }: { tourId: string }) {
+export function StampBadge({ tourId, kind = 'gold' }: { tourId: string; kind?: Kind }) {
   const def = DEFS[tourId]
   if (!def) return null
   return (
-    <svg className="stamp-badge" viewBox="0 0 200 200" style={{ color: INK, transform: `rotate(${def.rot}deg)` }} aria-hidden="true">
+    <svg className="stamp-badge" viewBox="0 0 200 200" style={{ color: INKS[kind], transform: `rotate(${def.rot}deg)` }} aria-hidden="true">
       <circle cx={100} cy={100} r={92} fill="currentColor" />
       <text x={100} y={134} fontSize={112} textAnchor="middle" fill={PAPER} fontFamily="var(--font-kai)" fontWeight={600}>
         {def.short}
