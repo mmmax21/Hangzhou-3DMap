@@ -7,6 +7,16 @@ import { QuestScroll } from './QuestScroll'
 import { QuizCard } from './QuizCard'
 import { Seal, cnNum } from './Seal'
 import './quest.css'
+import sceneQuyuan from '../assets/quest/scene-quyuan.webp'
+import sceneSantan from '../assets/quest/scene-santan.webp'
+import sceneDuanqiao from '../assets/quest/scene-duanqiao.webp'
+import sceneSudi from '../assets/quest/scene-sudi.webp'
+import sceneLeifeng from '../assets/quest/scene-leifeng.webp'
+
+/** 盖章时展开的那一段画卷（乙的 MJ 素材，五景齐全） */
+const SCENES: Record<string, string> = {
+  sudi: sceneSudi, quyuan: sceneQuyuan, leifeng: sceneLeifeng, santan: sceneSantan, duanqiao: sceneDuanqiao,
+}
 
 /** 「寻回画卷」入口按钮，放在声音按钮左边（负责人：甲） */
 export function QuestToggle() {
@@ -26,6 +36,8 @@ export function QuestPanel() {
   const stop = tourStops.find((t) => t.id === stage?.tourId)
   const question = currentQuestion(s)
   const stamp = s.stamps[s.stage]
+  // 寻景题的答案就是本关景点：作答期间（含答错）把景名藏起来，答对后再揭晓
+  const hideName = question?.type === 'find' && (s.phase === 'quiz' || (s.phase === 'feedback' && !s.lastCorrect))
 
   let body: ReactNode = null
   if (s.phase === 'finale') body = <Certificate />
@@ -53,7 +65,12 @@ export function QuestPanel() {
   )
   else if (s.phase === 'stamp' && stamp) body = (
     <div className="quest-stamp">
-      <Seal text={stop?.title ?? ''} kind={stamp} size="lg" stamping />
+      {stop?.id && SCENES[stop.id] ? (
+        <figure className="stamp-scene">
+          <img src={SCENES[stop.id]} alt={`${stop.title}画卷`} />
+          <Seal text={stop.title} kind={stamp} size="md" stamping />
+        </figure>
+      ) : <Seal text={stop?.title ?? ''} kind={stamp} size="lg" stamping />}
       <p className="stamp-caption">{stamp === 'gold' ? '朱印一枚 · 一次全对' : '青印一枚 · 再接再厉'}</p>
       <p className="stamp-note">画卷展开了一段：{stop?.title}</p>
       <button className="quest-primary" onClick={s.next}>{s.stage + 1 < questStages.length ? '前往下一站' : '展开完整画卷'}</button>
@@ -61,13 +78,13 @@ export function QuestPanel() {
   )
 
   return (
-    <section className={`quest-panel phase-${s.phase}`} aria-label="寻回画卷">
+    <section className={`quest-panel phase-${s.phase} ${hideName ? 'is-finding' : ''}`} aria-label="寻回画卷">
       <div className="quest-paper">
-        <QuestScroll />
+        <QuestScroll hideCurrent={hideName} />
         {s.phase !== 'finale' && (
           <header className="quest-head">
             <span className="quest-kicker">寻回画卷 · 第{cnNum(s.stage + 1)}关</span>
-            <h2>{stop?.title}</h2>
+            <h2 className={hideName ? 'is-hidden-name' : ''}>{hideName ? '寻 · 景' : stop?.title}</h2>
           </header>
         )}
         <div className="quest-body" key={`${s.stage}-${s.phase}-${s.qIndex}`}>{body}</div>

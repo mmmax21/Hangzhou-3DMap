@@ -7,7 +7,7 @@ import { Seal } from './Seal'
  * 画卷进度（负责人：甲）：一条横向长卷分五段，已过关的段落「着色」并钤一枚小印。
  * 待做：过关时这一段的展开动画。
  */
-export function QuestScroll() {
+export function QuestScroll({ hideCurrent = false }: { hideCurrent?: boolean }) {
   const stamps = useQuest((s) => s.stamps)
   const stage = useQuest((s) => s.stage)
   const phase = useQuest((s) => s.phase)
@@ -18,8 +18,8 @@ export function QuestScroll() {
         const stamp = stamps[i]
         const current = i === stage && phase !== 'finale'
         return (
-          <li key={st.tourId} className={`${stamp ? 'is-done' : ''} ${current ? 'is-current' : ''}`} title={title}>
-            <span className="scroll-title">{title}</span>
+          <li key={st.tourId} className={`${stamp ? 'is-done' : ''} ${current ? 'is-current' : ''}`} title={current && hideCurrent ? undefined : title}>
+            <span className="scroll-title">{current && hideCurrent ? '？？？？' : title}</span>
             {stamp && <span className="scroll-seal"><Seal text={title} kind={stamp} size="sm" /></span>}
           </li>
         )

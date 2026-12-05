@@ -10,7 +10,7 @@
   --quest-rod: #5a3a22;
   --quest-silver: #5f6f7e;
   --quest-jade: #3f7a6a;
-  --quest-paper-img: none;
+  --quest-paper-img: url("../assets/quest/paper.webp");
   --quest-rod-img: none;
 }
 .app.is-night {
@@ -20,6 +20,7 @@
   --quest-rod: #2a1c12;
   --quest-silver: #9aa8b6;
   --quest-jade: #7fbfa8;
+  --quest-paper-img: none;
 }
 
 /* ---------- 入口按钮 ---------- */
@@ -50,11 +51,13 @@
 .quest-paper {
   flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 20px;
   display: flex; flex-direction: column; gap: 14px;
-  background:
-    var(--quest-paper-img),
-    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .35), transparent 60%),
-    repeating-linear-gradient(90deg, rgba(120, 90, 50, .025) 0 2px, transparent 2px 7px),
-    linear-gradient(to right, var(--quest-paper-edge), var(--quest-paper) 6%, var(--quest-paper) 94%, var(--quest-paper-edge));
+  /* 宣纸贴图（乙的 MJ 素材，夜晚关掉）垫在底层，上面叠一层两侧略深的纸边 */
+  background-color: var(--quest-paper);
+  background-image:
+    linear-gradient(to right, var(--quest-paper-edge), transparent 6%, transparent 94%, var(--quest-paper-edge)),
+    radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .3), transparent 60%),
+    var(--quest-paper-img);
+  background-size: 100% 100%, 100% 100%, 256px 256px;
   border-left: 1px solid rgba(120, 90, 50, .25); border-right: 1px solid rgba(120, 90, 50, .25);
   scrollbar-width: thin;
 }
@@ -67,6 +70,9 @@
 /* ---------- 题头 ---------- */
 .quest-head { padding-bottom: 10px; border-bottom: 1px solid rgba(181, 53, 42, .35); }
 .quest-kicker { font-size: 12px; letter-spacing: .35em; opacity: .6; }
+/* 寻景作答时：标题换成「寻 · 景」，沙盘上悬停的景点名牌也隐藏，避免直接给出答案 */
+.quest-head h2.is-hidden-name { color: var(--quest-jade); }
+.app:has(.quest-panel.is-finding) .landmark-label { display: none; }
 .quest-head h2 { margin: 2px 0 0; font: 400 34px/1.2 var(--font-kai); letter-spacing: .22em; }
 .quest-body { display: flex; flex-direction: column; gap: 14px; animation: quest-fade .5s ease both; }
 @keyframes quest-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -146,6 +152,10 @@
 
 /* ---------- 盖章 ---------- */
 .quest-stamp { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 12px; text-align: center; }
+.stamp-scene { position: relative; width: 100%; margin: 0; }
+.stamp-scene img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid rgba(120, 90, 50, .35); box-shadow: 0 3px 10px rgba(40, 25, 10, .22); animation: scene-unroll 1.1s cubic-bezier(.2, .7, .2, 1) both; }
+.stamp-scene .seal { position: absolute; right: 10px; bottom: 10px; }
+@keyframes scene-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .stamp-caption { margin: 10px 0 0; font: 20px var(--font-kai); letter-spacing: .25em; }
 .stamp-note { margin: 0 0 8px; font-size: 14px; opacity: .7; letter-spacing: .1em; }
 .quest-stamp .quest-primary { align-self: center; }
@@ -195,9 +205,18 @@
 
 /* ---------- 证书（版式由甲继续完善） ---------- */
 .quest-certificate { display: flex; flex-direction: column; gap: 10px; }
+/* 证书底纹：乙的 MJ 素材，绫边装裱，文字落在中间的纸面上；夜晚也保持浅色纸面 */
+.cert-sheet {
+  display: flex; flex-direction: column; gap: 8px; aspect-ratio: 720 / 956; padding: 17% 15% 14%;
+  color: #33271a; background: url("../assets/quest/certificate.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 4px 14px rgba(40, 25, 10, .25);
+}
 .quest-certificate h2 { margin: 6px 0 0; font: 400 32px var(--font-kai); letter-spacing: .3em; text-align: center; }
 .cert-title { margin: 0; font: 22px var(--font-kai); color: var(--seal); letter-spacing: .3em; text-align: center; }
 .cert-stamps { margin: 0; padding: 0; list-style: none; }
+.cert-sheet h2 { font-size: 25px; letter-spacing: .18em; white-space: nowrap; }
+.cert-sheet .cert-title { font-size: 18px; letter-spacing: .2em; }
+.cert-sheet .cert-stamps li { font-size: 14px; padding: 4px 0; }
 .cert-stamps li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed rgba(120, 90, 50, .3); font-family: var(--font-kai); letter-spacing: .15em; }
 .quest-actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
 .quest-actions button:not(.quest-primary) { padding: 8px 12px; opacity: .7; text-decoration: underline; text-underline-offset: 4px; }
