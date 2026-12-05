@@ -5,7 +5,7 @@ import { currentQuestion, useQuest } from '../state/quest'
 import { Certificate } from './Certificate'
 import { QuestScroll } from './QuestScroll'
 import { QuizCard } from './QuizCard'
-import { Seal, cnNum } from './Seal'
+import { Stamp } from './Stamp'
 import './quest.css'
 import sceneQuyuan from '../assets/quest/scene-quyuan.webp'
 import sceneSantan from '../assets/quest/scene-santan.webp'
@@ -17,6 +17,9 @@ import sceneLeifeng from '../assets/quest/scene-leifeng.webp'
 const SCENES: Record<string, string> = {
   sudi: sceneSudi, quyuan: sceneQuyuan, leifeng: sceneLeifeng, santan: sceneSantan, duanqiao: sceneDuanqiao,
 }
+
+const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
+const cnNum = (n: number) => NUM[n - 1] ?? String(n)
 
 /** 「寻回画卷」入口按钮，放在声音按钮左边（负责人：甲） */
 export function QuestToggle() {
@@ -65,12 +68,10 @@ export function QuestPanel() {
   )
   else if (s.phase === 'stamp' && stamp) body = (
     <div className="quest-stamp">
-      {stop?.id && SCENES[stop.id] ? (
-        <figure className="stamp-scene">
-          <img src={SCENES[stop.id]} alt={`${stop.title}画卷`} />
-          <Seal text={stop.title} kind={stamp} size="md" stamping />
-        </figure>
-      ) : <Seal text={stop?.title ?? ''} kind={stamp} size="lg" stamping />}
+      <figure className="stamp-scene">
+        {SCENES[stage.tourId] && <img src={SCENES[stage.tourId]} alt={`${stop?.title}画卷`} />}
+        <Stamp tourId={stage.tourId} kind={stamp} size={SCENES[stage.tourId] ? 118 : 190} animate />
+      </figure>
       <p className="stamp-caption">{stamp === 'gold' ? '朱印一枚 · 一次全对' : '青印一枚 · 再接再厉'}</p>
       <p className="stamp-note">画卷展开了一段：{stop?.title}</p>
       <button className="quest-primary" onClick={s.next}>{s.stage + 1 < questStages.length ? '前往下一站' : '展开完整画卷'}</button>
