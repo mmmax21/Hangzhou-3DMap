@@ -7,6 +7,10 @@ import { useQuest } from '../state/quest'
  * 答题卡（负责人：C）：选择题、诗句填空、寻景题三种题型，以及对错反馈。
  * 寻景题不在卡片上作答：玩家在 3D 沙盘上点景点，由 Landmarks 调用 useQuest.pick()。
  *
+ * 答案不提前泄露：答题前和答错后都不标出正确选项，演示模式也一样。
+ * 原来演示模式会用 .is-answer 虚线框和「（答案：X）」把答案摆出来，已删掉；
+ * quest.css 里的 .quiz-options button.is-answer 和 .quiz-demo 不再有人用，可以清掉。
+ *
  * 新增类名（样式要 A 补进 quest.css，片段见 PR 描述）：
  * - .quiz-label  「提示」「出处」前面的小标签
  * - .is-picked   玩家刚点过的选项
@@ -14,7 +18,7 @@ import { useQuest } from '../state/quest'
  * - .is-wrong    点错了
  */
 export function QuizCard({ question }: { question: Question }) {
-  const { phase, lastCorrect, demo, answer, retry, next } = useQuest()
+  const { phase, lastCorrect, answer, retry, next } = useQuest()
   // 记住刚点了哪个选项，反馈阶段要把它标出来。
   // 「再试一次」时清空；答对后换题时 Quest 会用新的 key 重建整个组件，状态自然归零。
   const [picked, setPicked] = useState<number | null>(null)
@@ -26,11 +30,10 @@ export function QuizCard({ question }: { question: Question }) {
         {question.options.map((opt, i) => {
           const mine = i === picked
           const state = !mine ? '' : lastCorrect ? ' is-correct' : ' is-wrong'
-          const demoMark = demo && i === question.answer ? ' is-answer' : ''
           return (
             <button
               key={opt}
-              className={`${mine ? 'is-picked' : ''}${state}${demoMark}`}
+              className={`${mine ? 'is-picked' : ''}${state}`}
               disabled={locked}
               onClick={() => { setPicked(i); answer(i) }}
             >
@@ -69,7 +72,7 @@ export function QuizCard({ question }: { question: Question }) {
       <p className="quiz-type">{question.type === 'choice' ? '选择题' : question.type === 'poem' ? '诗句接龙' : '寻景'}</p>
       <p className="quiz-prompt">{question.prompt}</p>
       {question.type === 'find' ? (
-        <p className="quiz-find">在沙盘上点击景点作答{demo && <span className="quiz-demo">（答案：{answerName}）</span>}</p>
+        <p className="quiz-find">在沙盘上点击景点作答</p>
       ) : options(false)}
     </div>
   )
