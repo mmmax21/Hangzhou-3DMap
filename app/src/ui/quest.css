@@ -24,8 +24,8 @@
 .quest-scroll li { flex: 1; position: relative; padding: 6px 2px; text-align: center; font-size: 12px; border: 1px solid var(--panel-line); opacity: .45; }
 .quest-scroll li.is-gold, .quest-scroll li.is-silver { opacity: 1; }
 .quest-scroll li.is-current { opacity: 1; outline: 1px solid currentColor; }
-.scroll-stamp { position: absolute; right: -4px; top: -8px; font-size: 11px; padding: 0 3px; border-radius: 3px; color: #fff8ec; background: #9b2d20; }
-.is-silver .scroll-stamp { background: #7d848c; }
+.scroll-stamp { position: absolute; right: -6px; top: -9px; }
+.stamp-badge { display: block; width: 26px; height: 26px; }
 
 .quest-poem p { margin: 0; font-size: 1.25em; letter-spacing: .12em; }
 .quest-poem span, .quiz-source { font-size: .85em; opacity: .7; }
@@ -43,8 +43,26 @@
 .quiz-feedback.miss .quiz-verdict { color: #b0532a; }
 
 .quest-stamp { text-align: center; }
-.stamp-mark { display: inline-block; margin: 8px auto; padding: 14px 18px; font-size: 1.6em; color: #fff8ec; background: #9b2d20; border-radius: 6px; transform: rotate(-6deg); }
-.stamp-mark.is-silver { background: #7d848c; }
+
+/* 印章：盖在纸面上。印泥统一朱红（这一版只做金章，银章也画成金章的样子） */
+.stamp-paper {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px;
+  padding: 14px; border-radius: 3px; background: #f4eee2; border: 1px solid rgba(120, 96, 60, .3);
+  box-shadow: 0 6px 18px rgba(40, 28, 12, .18);
+}
+.cert-paper { margin: 10px 0 12px; padding: 12px 10px; }
+.quest-stamp .stamp-paper { width: fit-content; margin-inline: auto; }
+.stamp-svg { display: block; }
+.stamp-svg .ink { opacity: .96; }
+.stamp-anim { animation: stamp-in .42s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes stamp-in {
+  0% { transform: scale(1.7); opacity: 0; }
+  55% { transform: scale(.95); opacity: 1; }
+  78% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .stamp-anim { animation: none; } }
+.stamp-tier { margin: 0; font-size: .85em; letter-spacing: .2em; opacity: .75; }
 
 .quest-certificate h2 { margin: 0; letter-spacing: .2em; }
 .cert-title { font-size: 1.3em; color: #9b2d20; }

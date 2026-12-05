@@ -1,6 +1,7 @@
 import { questStages } from '../data/quest'
 import { tourStops } from '../data/tour'
 import { useQuest } from '../state/quest'
+import { Stamp } from './Stamp'
 
 /**
  * 结局证书（负责人：D）：完整画卷 + 西湖游历证书，称号按金章数给出。
@@ -14,6 +15,9 @@ export function Certificate() {
     <div className="quest-certificate">
       <h2>西湖游历证书</h2>
       <p className="cert-title">{title}</p>
+      <div className="stamp-paper cert-paper">
+        {questStages.map((st, i) => stamps[i] && <Stamp key={st.tourId} tourId={st.tourId} size={96} />)}
+      </div>
       <ul className="cert-stamps">
         {questStages.map((st, i) => (
           <li key={st.tourId} className={stamps[i] ? `is-${stamps[i]}` : ''}>
